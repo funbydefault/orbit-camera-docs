@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Camera: Documentation</title>
-  <meta name="description" content="Orbit Camera 2.1 documentation: setup, controls, Stages, object variants, audio, Blueprint and C++ APIs, migration, and troubleshooting.">
+  <meta name="description" content="Orbit Camera 2.2 documentation: setup, controls, Stages, object variants, audio, Blueprint and C++ APIs, migration, and troubleshooting.">
   <style>
     :root {
       color-scheme: dark;
@@ -224,7 +224,7 @@
       <header id="features">
         <h1>Orbit Camera</h1>
         <p class="lede">Orbit, pan, dolly, and focus around an object. Add optional Stages for saved viewpoints, movement limits, and switchable subjects.</p>
-        <div class="meta"><span class="tag">Version 2.1.0</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
+        <div class="meta"><span class="tag">Version 2.2.0</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
       </header>
 
       <section id="quick-start">
@@ -240,8 +240,8 @@
 
       <section id="requirements">
         <h2>Requirements</h2>
-        <p>Enhanced Input must be enabled. Version 2.1.0 targets Unreal Engine 5.4 through 5.8 on Win64; use the package for your engine version.</p>
-        <div class="warning"><strong>2.1 release status:</strong> compilation checks passed across these engine versions. Full runtime validation and final package verification are still in progress.</div>
+        <p>Enhanced Input must be enabled. Version 2.2.0 targets Unreal Engine 5.4 through 5.8 on Win64; use the package for your engine version.</p>
+        <div class="warning"><strong>2.2 release status:</strong> runtime validation and final package verification are still in progress.</div>
       </section>
 
       <section id="controls">
@@ -423,7 +423,7 @@ if (IsValid(Camera))
           <li>Open and compile affected maps and child Blueprints. Review references and repair custom graph nodes with no native equivalent.</li>
           <li>Test camera controls, Stage switching, activation, deactivation, and your integrations before deleting unreferenced legacy content.</li>
         </ol>
-        <h3>2.1 changes to review</h3>
+        <h3>2.2 changes to review</h3>
         <ul>
           <li>The supplied mouse preset uses left-button orbit and right-button/F focus. Assign a custom mapping to retain your old controls.</li>
           <li><code>BoundaryGizmo</code>, <code>DollyGizmo</code>, and <code>FocusGizmo</code> components were replaced by native editor guides. Remove direct component references; the Stage's focus, boundary, dolly, and rotation settings remain. Resave upgraded Stages to remove old helpers.</li>

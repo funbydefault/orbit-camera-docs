@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Camera: Documentation</title>
+  <meta name="description" content="Orbit Camera 2.1 documentation: setup, controls, Stages, object variants, audio, Blueprint and C++ APIs, migration, and troubleshooting.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #101318;
+      --panel: #181d24;
+      --panel-2: #202731;
+      --text: #e9edf2;
+      --muted: #aeb8c5;
+      --line: #343e4b;
+      --accent: #62b5ff;
+      --accent-soft: #17334d;
+      --code: #0c0f13;
+      --good: #78d6a0;
+      --warn: #ffd27a;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    a { color: var(--accent); }
+    a:hover { text-decoration-thickness: 2px; }
+    code, kbd {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: .92em;
+    }
+    code {
+      padding: .12rem .35rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--code);
+      white-space: nowrap;
+    }
+    kbd {
+      display: inline-block;
+      min-width: 1.8rem;
+      padding: .05rem .4rem;
+      border: 1px solid #5a6674;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      background: #252c35;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+    }
+    pre {
+      overflow-x: auto;
+      margin: 1rem 0;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--code);
+    }
+    pre code { padding: 0; border: 0; background: none; white-space: pre; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 920px);
+      gap: 42px;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 38px 28px 80px;
+    }
+    nav {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    nav strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: .82rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    nav a {
+      display: block;
+      padding: .25rem .4rem;
+      border-radius: 4px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    nav a:hover { background: var(--panel-2); color: #fff; }
+
+    main { min-width: 0; }
+    header {
+      margin-bottom: 42px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: 0 0 10px; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.035em; }
+    h2 { margin: 3.4rem 0 1rem; padding-top: .5rem; font-size: 1.75rem; }
+    h3 { margin: 2rem 0 .7rem; font-size: 1.18rem; }
+    p { margin: .75rem 0 1rem; }
+    ul, ol { padding-left: 1.35rem; }
+    li + li { margin-top: .45rem; }
+    .lede { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.13rem; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .tag {
+      padding: .25rem .65rem;
+      border: 1px solid #315b7e;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #cae8ff;
+      font-size: .88rem;
+    }
+    .note, .warning {
+      margin: 1.2rem 0;
+      padding: .9rem 1rem;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      background: var(--panel);
+    }
+    .warning { border-left-color: var(--warn); }
+    .note strong { color: var(--good); }
+    .warning strong { color: var(--warn); }
+    .review-cta {
+      margin: 1.5rem 0 0;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid #315b7e;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--panel));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+    }
+    .review-cta p { margin: 0; font-size: 1.05rem; }
+    .review-cta a {
+      display: inline-block;
+      margin-left: .2rem;
+      padding: .25rem .55rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #08131f;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .review-cta a:hover { filter: brightness(1.08); }
+
+    table {
+      width: 100%;
+      margin: 1rem 0 1.5rem;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    th, td {
+      padding: .7rem .8rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: #fff; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { position: relative; padding-left: 1.55rem; }
+    .checklist li::before { content: "\2713"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+
+    @media (max-width: 840px) {
+      .layout { display: block; padding: 22px 18px 60px; }
+      nav { position: static; max-height: none; margin-bottom: 32px; }
+      nav a { display: inline-block; margin-right: .3rem; }
+      table { display: block; overflow-x: auto; }
+      p code, li code, td code { white-space: normal; overflow-wrap: anywhere; }
+    }
+    @media print {
+      :root { color-scheme: light; --page: #fff; --panel: #fff; --panel-2: #e7e7e7; --text: #111; --muted: #444; --line: #bbb; --code: #f4f4f4; --accent: #075a9c; --accent-soft: #eef7ff; --good: #147a47; --warn: #9a5a00; }
+      .layout { display: block; max-width: none; padding: 0; }
+      nav { display: none; }
+      .tag { border-color: #2f6f9f; color: #064d7a; }
+      th { color: #222; }
+      #settings td:first-child { width: 150px; padding-right: 1.4rem; }
+      #blueprint-api table { table-layout: fixed; }
+      #blueprint-api th:first-child, #blueprint-api td:first-child { width: 38%; }
+      h2 { break-after: avoid; }
+      pre, table, .note, .warning, .review-cta { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav aria-label="Documentation sections">
+      <strong>Contents</strong>
+      <a href="#quick-start">Quick start</a>
+      <a href="#requirements">Requirements and compatibility</a>
+      <a href="#features">What is included</a>
+      <a href="#controls">Included controls</a>
+      <a href="#example">Feature example</a>
+      <a href="#setup">Project setup</a>
+      <a href="#stages">Stages</a>
+      <a href="#object-variants">Object variants</a>
+      <a href="#audio">Audio feedback</a>
+      <a href="#settings">Camera settings</a>
+      <a href="#blueprint-api">Blueprint API</a>
+      <a href="#cpp">Optional C++</a>
+      <a href="#customization">Customization</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#performance">Performance and networking</a>
+      <a href="#limitations">Known limitations</a>
+      <a href="#versioning">Versioning and migration</a>
+      <a href="#credits">Third-party credits</a>
+      <a href="#support">Support</a>
+    </nav>
+    <main>
+      <header>
+        <h1>Orbit Camera</h1>
+        <p class="lede">A native, editor-first orbit camera for inspection, customization, product presentation, character viewing, and staged scene navigation. Place one actor and press Play, or connect the Blueprint API to an existing project flow.</p>
+        <div class="meta"><span class="tag">Version 2.1.0</span><span class="tag">Unreal Engine 5.4 through 5.8</span><span class="tag">Win64</span><span class="tag">Code plugin</span><span class="tag">Enhanced Input</span><span class="tag">Blueprint-ready</span></div>
+      </header>
+
+      <section id="quick-start">
+        <h2>Quick start</h2>
+        <ol>
+          <li>Install the <strong>Orbit Camera</strong> package for your Unreal Engine version in the project's <code>Plugins</code> directory. See <a href="#requirements">Requirements and compatibility</a> for the current 2.1 release scope.</li>
+          <li>Enable <strong>Orbit Camera</strong> in <strong>Edit &gt; Plugins</strong> and restart if prompted.</li>
+          <li>In <strong>Place Actors &gt; All Classes</strong>, place an <strong>Orbit Camera</strong> actor in the level.</li>
+          <li>Press Play. <strong>Activate On Begin Play</strong> is enabled by default.</li>
+        </ol>
+        <div class="note"><strong>No C++ or GameMode change is required.</strong> The actor supplies usable mouse and keyboard, gamepad, and touch input. Stages, external cameras, and custom widgets are optional.</div>
+        <p>For a camera-only presentation level, set the GameMode Override to <strong>Orbit Camera Game Mode</strong>. It uses the supplied Player Controller and spawns no pawn.</p>
+      </section>
+
+      <section id="requirements">
+        <h2>Requirements and compatibility</h2>
+        <table><thead><tr><th>Item</th><th>Documented release target</th></tr></thead><tbody>
+          <tr><td>Plugin version</td><td>2.1.0</td></tr>
+          <tr><td>Unreal Engine</td><td>5.4 through 5.8 inclusive; use the package prepared for your engine line</td></tr>
+          <tr><td>Platform</td><td>Windows 64-bit (Win64)</td></tr>
+          <tr><td>Required engine plugin</td><td>Enhanced Input, supplied with Unreal Engine</td></tr>
+          <tr><td>Delivery</td><td>Source-included native code plugin with self-contained example content</td></tr>
+        </tbody></table>
+        <div class="warning"><strong>Release scope:</strong> this guide documents the 2.1.0 source under validation for Unreal Engine 5.4 through 5.8 on Win64. Compilation checks have passed on all five engine lines. Full runtime validation and final customer-package verification remain in progress; this page does not certify a completed 2.1 release.</div>
+        <p>The runtime does not depend on another product plugin or host-project content under <code>/Game</code>. Blueprint-only projects can use every primary camera control.</p>
+      </section>
+
+      <section id="features">
+        <h2>What is included</h2>
+        <ul class="checklist">
+          <li>Native orbit, pan, dolly, and focus controls with keyboard/mouse, gamepad, and touch defaults.</li>
+          <li>Optional Stages with saved focus, local box boundaries, world yaw limits, upright pitch limits, and dolly ranges.</li>
+          <li>Camera-sphere collision with automatic distance restoration and explicit inspected-subject exceptions.</li>
+          <li>Destination-owned Stage transitions with camera smoothing or timed linear and eased curves.</li>
+          <li>Synchronized actor variants with named Stage-local anchors and one shared object index.</li>
+          <li>Native editor guides for Stage boundaries, focus, dolly, yaw, and object-track anchors.</li>
+          <li>Optional Stage visibility isolation, an external Camera Actor, and replaceable controls UI and Enhanced Input assets.</li>
+          <li>Optional local ambience, focus, Stage, subject-change, and motion audio with six bundled CC0 SoundWaves.</li>
+          <li>A self-contained three-Stage example, Runtime and Editor modules, and Blueprint-accessible C++ source.</li>
+        </ul>
+      </section>
+
+      <section id="controls">
+        <h2>Included controls</h2>
+        <table><thead><tr><th>Action</th><th>Mouse and keyboard</th><th>Gamepad</th><th>Touch</th></tr></thead><tbody>
+          <tr><td>Orbit</td><td>Hold left mouse and move</td><td>Right stick</td><td>One-finger drag</td></tr>
+          <tr><td>Pan</td><td>Hold middle mouse and move</td><td>Left stick</td><td>Two-finger drag</td></tr>
+          <tr><td>Dolly</td><td>Mouse wheel</td><td>Triggers</td><td>Pinch</td></tr>
+          <tr><td>Focus</td><td>Right mouse or <kbd>F</kbd> at cursor</td><td>Bottom face button at viewport center</td><td>Tap</td></tr>
+          <tr><td>Next Stage</td><td><kbd>Right</kbd> or <kbd>]</kbd></td><td>Right shoulder or D-pad Right</td><td>Three-finger swipe left</td></tr>
+          <tr><td>Previous Stage</td><td><kbd>Left</kbd> or <kbd>[</kbd></td><td>Left shoulder or D-pad Left</td><td>Three-finger swipe right</td></tr>
+          <tr><td>Next Object</td><td><kbd>Down</kbd> or the on-screen next button</td><td>D-pad Down</td><td>Three-finger swipe up</td></tr>
+          <tr><td>Previous Object</td><td><kbd>Up</kbd> or the on-screen previous button</td><td>D-pad Up</td><td>Three-finger swipe down</td></tr>
+        </tbody></table>
+        <p>New camera actors leave Invert Rotation X (Yaw) and Invert Rotation Y (Pitch) off, with both Pan X and Pan Y inverted. The example turns Invert Pan X off and keeps Invert Pan Y on. Four independent checkboxes in the Orbit Camera Details panel make each axis quick to reverse without changing built-in gamepad or touch controls.</p>
+        <p>The example Player Controller maps <kbd>1</kbd>, <kbd>2</kbd>, and <kbd>3</kbd> directly to the three included showcase Stage indices and restores the selected Stage's default view. Press the current Stage's number to reset after orbiting, panning, or focusing; the Stage-panel header shows these shortcuts. Each complete Stage row in the native overlay is also a non-focusable left-click button that smoothly activates that Stage. The native object-navigation strip appears only when the selected Stage has object variants; it shows a one-based counter and non-focusable previous/next buttons, so clicking it does not steal arrow or D-pad Stage navigation.</p>
+        <p>Gamepad focus uses the viewport center. Right mouse and <kbd>F</kbd> focus at the cursor position.</p>
+        <h3>Replaceable input</h3>
+        <p>The camera adds the supplied <code>IMC_OrbitCamera</code> while active and removes only the context it added. Version 2.1 changes the supplied mouse preset to left-button orbit and right-button focus. Replace the mapping context or individual Input Actions in the Details panel to use a project-owned scheme, including retaining the previous mouse-button arrangement. Disable the built-in gamepad or touch family when project input already supplies the same actions, which prevents duplicate movement.</p>
+        <p>If Input Mapping is cleared, native fallback mouse, keyboard, gamepad, and touch bindings remain available. Input Mapping Priority controls coexistence with other Enhanced Input contexts.</p>
+      </section>
+
+      <section id="example">
+        <h2>Example map</h2>
+        <p>Enable <strong>Show Plugin Content</strong> in the Content Browser and open <code>OrbitCamera/Example/Maps/OrbitCameraExample</code>. The map contains three ordered showcase Stages: the Car, the Knight, and a museum showcase case with three interchangeable dinosaur-skull presentations and matching plaques. The native Stage rows display <strong>CAR, KNIGHT, and DINOSAUR SKULLS</strong>. </p>
+        <h3>Museum glass and lighting</h3>
+        <p>The museum presentation uses planar glass with Fresnel edge opacity, screen-space reflections, and neutral refraction (IOR 1.0) to keep specimens undistorted at grazing angles. The case has eight 12.5-lumen shadow-casting spotlights attached to the cabinet and aligned with all eight top fixture lenses. Subtle volumetric haze reveals the warm beams. Their softened beams use 12-degree inner and 28-degree outer cones, with a 0.65 cm source radius and 0.5 cm soft-source radius. A separate 180-lumen non-shadowing soft fill uses a 160 x 220 cm source, 350 cm attenuation, and 70-degree / 100 cm barn-door settings to keep the cabinet readable. The Raptor and T. rex skulls and eight spotlights are routed exclusively to lighting channel 2, the Triceratops skull and the plaques receive lighting channels 1 and 2, the soft fill is routed exclusively to lighting channel 1, and the case receives lighting channels 0, 1, and 2. This keeps the cabinet, plaques, and darker Triceratops readable without washing out the pale skulls. The plaque textures retain uncompressed color and mipmaps and stay resident for clear close inspection. The example Cine Camera disables depth of field. </p>
+        <h3>Camera behavior to try</h3>
+        <p>It demonstrates focus changes, bounded pan, yaw, pitch and dolly limits, spring-arm-style camera retraction during dolly, orbit and pan, configurable Stage transition curves, synchronized object variants, an externally driven Camera Actor, clickable Stage rows in the native control overlay, per-Stage ambience, restrained focus, Stage and subject-change cues, and a speed-reactive camera-motion whoosh. Every destination uses a 0.8-second Ease In / Out transition. <strong>Hide Inactive Stage Presentations</strong> is disabled in this example, so the Car, Knight, and currently selected skull-and-plaque presentation all remain visible while the camera orbits another Stage. Stage 01 and Stage 02 leave yaw unrestricted for full Car and Knight orbits; Stage 03 limits yaw to -92 through 8 degrees because its museum case is backed by the showroom wall. This permitted arc keeps its camera clear of the wall, columns, and trim throughout its focus, pitch, and dolly range. </p>
+        <h3>Showroom and camera clearance</h3>
+        <p>The shared studio is an enclosed architectural showroom with continuous perimeter walls, layered columns, a ceiling, and recessed light strips. These global, non-colliding background solids remain visible across Stages and sit beyond each Stage's permitted focus and camera range. The museum case sits against a rear wall bay, with a 55 cm gap behind the cabinet, so its limited front-side yaw arc has a visible architectural reason. An enlarged reflective floor and a two-sided safety shell complete the room at full-orbit, endpoint-yaw, steep-pitch, and ultrawide views. The included external Cine Camera leaves aspect-ratio constraint disabled, so the scene fills the viewport instead of being pillarboxed to 16:9. </p>
+        <h3>Collision in the example</h3>
+        <p>The enlarged floor is a query-only camera blocker; the visual safety shell itself is non-colliding and casts no shadow. The active Stage excludes its inspected subject and display base from the camera sweep, including each car or Knight pedestal. Those bases retain collision for other Stages. Stage 03 additionally treats its enclosing museum case as part of the inspected presentation, so its explicit ignore list lets the boom pass through the glass while the floor still retracts the camera.</p>
+        <p>See <a href="#credits">Third-party credits</a> for the example models, fonts, sources, licenses, and modifications.</p>
+        <h3>Use it as a starting point</h3>
+        <ol>
+          <li>Duplicate the example map into the project's <code>/Game</code> content.</li>
+          <li>Keep the Orbit Camera, Orbit Camera Stages, and optional external Camera Actor.</li>
+          <li>Replace the illustrative Car, Knight, dinosaur exhibits, museum case, pedestal, materials, lights, and background with project-owned content when building the project's presentation.</li>
+          <li>Move and resize each Stage, then tune its focus, yaw, pitch, boundary, dolly, collision, and transition settings.</li>
+          <li>Replace the native controls widget only when the project needs its own visual language.</li>
+        </ol>
+        <div class="note"><strong>Required pieces are easy to identify.</strong> The camera and any referenced Stage actors provide the product behavior. Everything under the example's models, materials, textures, and presentation lighting is illustrative and can be removed without changing the reusable runtime.</div>
+      </section>
+
+      <section id="setup">
+        <h2>Project setup</h2>
+        <h3>Add a saved viewpoint</h3>
+        <ol>
+          <li>Place an <strong>Orbit Camera Stage</strong> near the object you want to inspect.</li>
+          <li>Select it and set <strong>Default Focus</strong>, the local <strong>Minimum and Maximum Boundary</strong>, the default yaw and pitch, and the dolly distance range. The native viewport guides show the result.</li>
+          <li>Select the Orbit Camera and add the Stage actor to its <strong>Stages</strong> array. Set <strong>Default Stage Id</strong> to its zero-based array index.</li>
+          <li>Press Play, then test orbit, pan, dolly, focus, and Stage switching. Add additional Stages to the same ordered array.</li>
+        </ol>
+        <h3>Hand off from an existing camera</h3>
+        <p>Disable <strong>Activate On Begin Play</strong> when gameplay or a menu decides when inspection begins. Keep a reference to the placed Orbit Camera, call <strong>Activate</strong> to enter the view, and call <strong>Deactivate</strong> when inspection ends. Tune the activation and deactivation blend settings independently of Stage transitions.</p>
+        <p>To enter at a particular viewpoint, use <strong>Activate Stage</strong> with its index. To change the selected Stage without activating the camera or resetting its current transform, use <strong>Set Stage</strong>. Avoid enabling automatic activation on several cameras that compete for the first local Player Controller.</p>
+        <h3>Drive an external camera</h3>
+        <p>Enable <strong>Use External Camera</strong> and assign a Camera Actor in the same world. Orbit Camera drives its transform while active and restores its previous attachment and transform on deactivation. Lens settings remain on that camera; coordinate with any Sequencer or project system that also writes its transform.</p>
+      </section>
+
+      <section id="stages">
+        <h2>Stages</h2>
+        <p>An Orbit Camera Stage stores one focus preset and its local movement limits. Add Stage actors to the camera's ordered <strong>Stages</strong> array, choose a zero-based <strong>Default Stage Id</strong>, and enable <strong>Cycle Stages</strong> if next and previous should wrap.</p>
+        <ul class="checklist">
+          <li><strong>Default Focus</strong> is a local offset from the Stage actor.</li>
+          <li><strong>Minimum and Maximum Boundary</strong> clamp focus and pan in local space.</li>
+          <li><strong>Default Yaw and Pitch</strong> define the initial orbit angle.</li>
+          <li><strong>Minimum and Maximum Yaw</strong> constrain horizontal orbiting in world degrees. The allowed arc runs from Minimum Yaw toward increasing yaw until Maximum Yaw. If Minimum Yaw is greater than Maximum Yaw, the arc crosses the -180/180 seam. Use -180 and 180 for a full orbit, or equal values to lock yaw.</li>
+          <li><strong>Minimum and Maximum Pitch</strong> constrain vertical orbiting inside the upright -89.9 to 89.9 degree range. This small pole margin prevents Unreal's Euler representation from flipping the horizon.</li>
+          <li><strong>Default, Minimum, and Maximum Dolly Distance</strong> are measured in centimeters.</li>
+          <li><strong>Dolly Collision Test</strong> performs a spring-arm-style sphere sweep from the current focus point toward the requested camera position. Blocking geometry retracts only the camera distance; orbit and pan continue without being stopped or rebased, and the requested distance restores when clear.</li>
+          <li><strong>Dolly Collision Radius</strong> defines the camera sphere, while <strong>Dolly Collision Padding</strong> enlarges the query sphere for extra surface clearance.</li>
+          <li><strong>Actors Ignored by Dolly Collision</strong> identifies the inspected subject actors, their display bases, and their attached actor hierarchies. Floors, walls and other environment blockers should not be added.</li>
+          <li><strong>Transition Blend</strong> controls entry into that Stage. Disable it to apply the Stage defaults immediately.</li>
+          <li><strong>Transition Blend Function</strong> selects <strong>Camera Smoothing</strong>, <strong>Linear</strong>, <strong>Ease In</strong>, <strong>Ease Out</strong>, or <strong>Ease In / Out</strong>. Camera Smoothing preserves the original Position Lag, Rotation Lag, and Dolly Drag behavior. The other choices use one deterministic curve for focus, yaw, pitch, and dolly.</li>
+          <li><strong>Transition Blend Time</strong> is the exact duration in seconds for the requested, unobstructed Linear or eased transform timeline. Zero seconds snaps. Camera collision may still retract the rendered boom while that timeline completes. <strong>Transition Blend Exponent</strong> controls the strength of Ease In, Ease Out, and Ease In / Out.</li>
+          <li><strong>Ambient Loop Sound</strong> optionally assigns the non-spatial ambience used while this Stage is selected by the active Orbit Camera. An empty reference keeps the Stage silent.</li>
+          <li><strong>Ambient Volume</strong> and <strong>Ambient Pitch</strong> set that Stage's loop multipliers. Their defaults are 0.32 and 1.0.</li>
+          <li><strong>Actors Visible Only When Active</strong> lists Stage-specific subjects, lights, and fixtures that the camera can isolate; their authored hidden state is restored when play ends.</li>
+          <li><strong>Hide Inactive Stage Presentations</strong> is a camera-level compatibility option. Its enabled default preserves isolated presentations: inactive visibility-list actors are hidden and inactive object-variant actors are destroyed. Disable it to keep every valid configured Stage's authored visibility and selected object-variant presentation present for the whole active camera session.</li>
+        </ul>
+        <p>When <strong>Hide Inactive Stage Presentations</strong> is enabled, <strong>Actors Visible Only When Active</strong> is applied while the Orbit Camera owns the local view target and updates when Stage selection begins. It changes rendering visibility only; collision, ticking, and audio behavior remain authored on the referenced actors. Stage ambience is controlled separately by <strong>Ambient Loop Sound</strong>. Actors hidden by an inactive configured Stage are excluded only from this Orbit Camera's obstruction query so absent presentation geometry cannot become an invisible blocker. When the option is disabled, each configured Stage keeps its authored actor visibility and one selected object-variant entry per track present, but only the selected Stage controls camera limits, object input, ambience, cues, and the active HUD state. Original hidden states are restored and all transient variant actors are cleaned up when the camera deactivates, loses the view, or play ends.</p>
+        <p>Transition settings belong to the destination Stage: selecting a Stage uses the profile authored on the Stage being entered. An interrupted Stage switch restarts from the currently displayed transform, so next, previous, wrapped, and indexed switches remain smooth in every direction. If the outgoing view is outside a narrower destination yaw or pitch range, it eases into that range instead of clamping on the first frame. Camera collision temporarily retains the outgoing subject exclusions until the new view settles, preventing an initial zoom kick when leaving an exhibit. Other obstacles continue to retract the camera normally. Manual orbit, pan, dolly, or focus input cancels an active timed transition and takes control from the displayed pose. All three included showcase Stages use Ease In / Out, 0.8 seconds, and exponent 2.</p>
+        <p><strong>Actors Ignored by Dolly Collision</strong> is a separate explicit whitelist. It changes only the active Stage's camera collision query and does not change focus tracing, rendering, physics or the actors' normal collision responses. The example excludes the Car and its pedestal on Stage 01 and the Knight and its pedestal on Stage 02. These pedestals remain blockers for other Stages. Actors spawned by the active Stage's object-variant tracks and their attached hierarchies are automatically treated as inspected subjects by this camera query. Stage 03 also explicitly ignores the museum case because it encloses both the focus point and specimen, while the enlarged floor remains the global environment blocker. The shared environment shell is deliberately non-colliding visual coverage, remains outside every Stage visibility list, and must not be used as a movement or camera boundary.</p>
+        <p>Selecting a Stage uses one native, mesh- and material-free editor visualization. It draws the Stage's <strong>wireframe boundary</strong>, <strong>focus target</strong>, <strong>minimum, default, and maximum dolly</strong> rail, <strong>yaw arc</strong> and limit markers, and <strong>named track anchors</strong> directly in the viewport. The guides add no Static Mesh or Materials fields, render geometry, collision, or packaged runtime cost. <strong>Set Gizmo Visibility</strong> controls them and <strong>Update Orbit Camera Visualization</strong> refreshes them after editor tooling changes semantic Stage values.</p>
+      </section>
+
+      <section id="object-variants">
+        <h2>Stage object variants</h2>
+        <p><strong>Object Variant Tracks</strong> are an optional two-level Stage authoring model for synchronized exhibit changes. Each outer track owns an <strong>Object Anchor</strong> transform and an ordered nested array of variants. Each nested variant assigns an actor Blueprint or native actor class plus an <strong>Offset Transform</strong> relative to that track anchor.</p>
+        <ul class="checklist">
+          <li>Select the Stage in the editor to move, rotate, or scale each track's <strong>Object Anchor</strong> through its native named track anchor. The nested offset remains relative to the anchor and is edited numerically.</li>
+          <li>One shared zero-based index addresses the same nested position on every track. Advancing from index 0 to 1 can therefore replace a specimen and its plaque, label, lighting accessory, or any other coordinated actors together.</li>
+          <li>The effective object count is the longest nested variant array. A missing entry, empty actor class, or failed spawn is an intentional hole for that track; shorter tracks are never independently wrapped or remapped.</li>
+          <li><strong>Default Object Variant Index</strong> chooses the first runtime selection. <strong>Cycle Object Variants</strong> controls whether next/previous wraps at the shared endpoints.</li>
+          <li>An empty outer array, or outer tracks whose nested arrays are all empty, is a strict no-op. Current Stage behavior, rendering, input, and collision remain unchanged.</li>
+          <li>Variant actors are transient, owned by and attached to the Stage, and replace synchronously by shared index. With <strong>Hide Inactive Stage Presentations</strong> enabled they are destroyed on Stage exit. With it disabled, one selected entry per track remains spawned for every valid configured Stage until camera deactivation, view loss, or play end.</li>
+        </ul>
+        <p>The museum example uses a <strong>Specimen</strong> track and a <strong>Plaque</strong> track with three aligned entries. Use <strong>Set Object Variant</strong>, <strong>Next Object</strong>, or <strong>Previous Object</strong> from the camera, or the equivalent functions directly on the Stage. <strong>Refresh Object Variants</strong> explicitly reapplies classes or transforms changed by project code at runtime.</p>
+        <p>The selected index and spawned actors are local transient presentation state. They are not replicated or saved automatically. A project SaveGame can store the integer returned from the active Stage and restore it after activation through <strong>Set Object Variant</strong>.</p>
+        <p>An object-variant Stage actor is presentation state owned by one active Orbit Camera. Do not share the same Stage actor between simultaneously active Orbit Cameras; duplicate the Stage actor when separate cameras need independent spawned presentations or selection state.</p>
+      </section>
+
+      <section id="audio">
+        <h2>Audio feedback</h2>
+        <p>Orbit Camera includes optional local, non-spatial audio for Stage ambience, successful focus changes, actual Stage changes, synchronized subject changes, and camera motion. The reusable camera class keeps every sound reference empty by default, so existing and newly placed cameras remain silent until sounds are assigned. The included example map explicitly assigns all six bundled sounds.</p>
+        <h3>Runtime behavior</h3>
+        <ul class="checklist">
+          <li>The selected Stage's <strong>Ambient Loop Sound</strong> is managed while the Orbit Camera owns the local view and fades out when that camera releases the view. Changing Stage crossfades from the outgoing loop to the incoming loop over <strong>Ambient Crossfade Time</strong>; an empty destination sound fades to silence. Assigning the same loop to consecutive Stages preserves continuous playback while applying the new Stage volume and pitch.</li>
+          <li>The focus cue restarts only after a successful explicit focus request materially changes the Stage-clamped focus target. Pan, Stage-default movement, failed focus traces, and repeated requests for the same target remain silent.</li>
+          <li>The Stage cue restarts once only when selection changes to another valid Stage while this camera already owns the view. Initial activation, an invalid selection, and reselecting the same Stage remain silent.</li>
+          <li>A successful synchronized subject change requested through the Orbit Camera API, built-in input, or native HUD plays its own cue once after the final shared object index is committed. Initial Stage activation, Stage changes, direct calls to the Stage object's variant functions, refreshes, invalid requests, stopped endpoints, reselecting the current subject, and changes made while this camera does not own the view remain silent.</li>
+          <li>The motion whoosh follows the final rendered position of the built-in or assigned external camera after camera smoothing, timed Stage transitions, orbit, pan, dolly, and dolly-collision retraction have been applied. It therefore responds to what the player actually sees instead of raw input amount.</li>
+          <li>Rendered speed at or below <strong>Motion Whoosh Start Speed</strong> targets silence. From Start Speed to Full Speed, the configured volume and pitch rise with speed; Attack and Release times smooth the response, so a moving camera swells in and a slowing camera settles back to silence instead of switching abruptly.</li>
+          <li>Disabling <strong>Enable Audio Feedback</strong> or releasing the view target stops all managed audio. Clearing one sound reference silences only that role. Camera behavior is unchanged.</li>
+        </ul>
+        <table><thead><tr><th>Setting</th><th>Default</th><th>Effect</th></tr></thead><tbody>
+          <tr><td>Enable Audio Feedback</td><td>Enabled</td><td>Global gate for managed camera audio. Empty sound references still produce silence.</td></tr>
+          <tr><td>Focus Change Sound / Volume</td><td>Empty / 0.42</td><td>Optional successful-focus one-shot and its volume multiplier.</td></tr>
+          <tr><td>Stage Change Sound / Volume</td><td>Empty / 0.36</td><td>Optional actual-Stage-change one-shot and its volume multiplier.</td></tr>
+          <tr><td>Subject Change Sound / Volume</td><td>Empty / 0.36</td><td>Optional successful synchronized-subject-change one-shot and its volume multiplier.</td></tr>
+          <tr><td>Ambient Crossfade Time</td><td>0.5 seconds</td><td>Fade duration between the outgoing and incoming Stage ambience. Zero switches immediately.</td></tr>
+          <tr><td>Stage Ambient Loop Sound / Volume / Pitch</td><td>Empty / 0.32 / 1.0</td><td>Per-Stage ambient assignment and playback multipliers.</td></tr>
+          <tr><td>Motion Whoosh Loop Sound</td><td>Empty</td><td>Optional seamless loop driven by final rendered camera speed.</td></tr>
+          <tr><td>Motion Whoosh Start / Full Speed</td><td>300 / 1500 cm/s</td><td>Zero-target threshold and the speed that reaches the configured maximum response.</td></tr>
+          <tr><td>Motion Whoosh Maximum Volume</td><td>0.18</td><td>Volume multiplier reached at or above Full Speed.</td></tr>
+          <tr><td>Motion Whoosh Minimum / Maximum Pitch</td><td>0.65 / 0.90</td><td>Pitch range applied as the smoothed motion intensity rises. The bundled loop is not pitched above its source rate.</td></tr>
+          <tr><td>Motion Whoosh Attack / Release Time</td><td>0.35 / 0.60 seconds</td><td>Time for motion intensity to rise from silent to full or fall from full to silent.</td></tr>
+        </tbody></table>
+        <p>The example map uses restrained cue gains of 0.36 for focus, 0.24 for Stage changes, and 0.38 for subject changes. These are map-specific mix choices; the reusable class defaults remain 0.42, 0.36, and 0.36 respectively.</p>
+        <p>The example mix uses ambience volumes of 0.24, 0.225, and 0.165 for Stages 1, 2, and 3. Motion wind peaks at volume 0.09 with pitch ranging from 0.50 to 0.70.</p>
+        <h3>Bundled CC0 sounds</h3>
+        <p>The following six assets are included under <code>/OrbitCamera/Example/Sounds</code> as 48 kHz, 16-bit PCM SoundWaves. The three named loops are seamless; the focus, Stage and subject sounds are one-shots. The included focus sound is a dry low-mid optical lock, the Stage sound is a soft tactile switch click, and the subject sound is a muted two-step exhibit-index movement.</p>
+        <ul>
+          <li><code>SW_Ambience_Stage01_TechShowroom_Loop</code> : Stage 01 ambient loop.</li>
+          <li><code>SW_Ambience_Stage02_ArcaneReliquary_Loop</code> : Stage 02 ambient loop.</li>
+          <li><code>SW_UI_Focus</code> : restrained focus-lock one-shot.</li>
+          <li><code>SW_UI_StageChange</code> : soft tactile Stage-change one-shot.</li>
+          <li><code>SW_UI_SubjectChange</code> : tactile synchronized-subject-change one-shot.</li>
+          <li><code>SW_Camera_MotionWhoosh_Loop</code> : speed-reactive camera-motion loop.</li>
+        </ul>
+        <p>Five sounds are first-party and sample-free. The Stage-change sound uses <a href="https://kenney.nl/assets/interface-sounds">Kenney Interface Sounds 1.0</a>, switch_007.ogg, under CC0 1.0; it is trimmed, lowered in pitch, filtered, faded, gain-adjusted, and converted to PCM. To the extent FunByDefault owns copyright and related rights in the audio content embodied in these assets, FunByDefault dedicates that audio content under CC0 1.0 Universal. See the official <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal page</a>.</p>
+        <p>The FunByDefault dedication applies to its five original sounds and its modifications to the Kenney cue; it does not change the licenses that apply to the plugin code, fonts, or example models.</p>
+      </section>
+
+      <section id="settings">
+        <h2>Camera settings</h2>
+        <table><thead><tr><th>Group</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td>Activate / Deactivate</td><td>Automatic activation, blend duration, blend curve, and restoration of the previous view target.</td></tr>
+          <tr><td>Rotation</td><td>Yaw and pitch speeds, independent horizontal and vertical inversion, per-Stage yaw and pitch limits, and frame-rate-independent smoothing. Yaw ranges can cross the -180/180 seam without exposing the forbidden side of a subject. Pitch stays inside the upright -89.9 to 89.9 degree range so it cannot cross an Euler pole. The supplied mouse defaults leave <strong>Invert Rotation X (Yaw)</strong> and <strong>Invert Rotation Y (Pitch)</strong> off. Either checkbox reverses only that mouse or custom-action axis. Active orbit and Stage-transition transforms are rebuilt from world yaw and upright pitch, and orbit-generated roll is fixed at zero to keep the horizon level.</td></tr>
+          <tr><td>Pan / Position</td><td>Camera-relative pan speed, independent horizontal and vertical inversion, stage boundary clamping, and focus smoothing. New camera actors enable both inversion settings; the example turns <strong>Invert Pan X</strong> off and keeps <strong>Invert Pan Y</strong> on. Either checkbox reverses only that mouse or custom-action axis.</td></tr>
+          <tr><td>Dolly / Camera Collision</td><td>Input speed, smoothing, Stage distance limits, collision channel, spring-arm-style focus-boom sphere retraction, radius, surface padding, explicit subject exceptions, automatic distance restoration, and opt-in debug drawing.</td></tr>
+          <tr><td>Focus</td><td>Cursor, screen-position, viewport-center, or direct world-location focus using the selected trace channel.</td></tr>
+          <tr><td>Stage Object Variants</td><td>Optional synchronized actor-class tracks with Stage-local viewport-anchor gizmos, per-entry offset transforms, one shared index, endpoint cycling, and strict empty-array no-op behavior.</td></tr>
+          <tr><td>Audio</td><td>Optional non-spatial focus, Stage and synchronized-subject cues, per-Stage ambient-loop crossfades, and a final-rendered-speed motion loop with configurable threshold, maximum response, pitch range, attack, and release. Sound references are empty by default.</td></tr>
+          <tr><td>External Camera</td><td>Temporarily drives an assigned Camera Actor and restores its original attachment and transform on deactivation.</td></tr>
+          <tr><td>UI</td><td>Shows the native responsive control overlay or a project-supplied User Widget class.</td></tr>
+        </tbody></table>
+        <div class="warning"><strong>Input ownership:</strong> Orbit Camera controls the first local Player Controller while active. Coordinate activation, input modes, and mapping priorities when another camera or full-screen UI owns the same player input.</div>
+      </section>
+
+      <section id="blueprint-api">
+        <span id="blueprint"></span>
+        <h2>Blueprint API</h2>
+        <table><thead><tr><th>Nodes</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>Activate</code>, <code>Deactivate</code>, <code>Is Orbit Camera Current View Target</code></td><td>Own or release the local view, input, cursor, external camera, and controls UI.</td></tr>
+          <tr><td><code>Activate Stage</code></td><td>Camera target. Activates at a valid zero-based Stage index; optionally applies its default transform. Returns whether activation succeeds.</td></tr>
+          <tr><td><code>Set Stage</code></td><td>Camera target. Selects a valid Stage without activating the camera or resetting the current transform. Returns whether the index identifies a valid Stage.</td></tr>
+          <tr><td><code>Activate Default Stage</code>, <code>Next Stage</code>, <code>Previous Stage</code></td><td>Camera target. Selects the default or another valid Stage. Default activation snaps to its defaults; next/previous uses the destination transition and skips empty entries. Each returns a success boolean.</td></tr>
+          <tr><td><code>Set Object Variant</code>, <code>Next Object</code>, <code>Previous Object</code></td><td>Camera target. Changes the active Stage's shared synchronized object index; returns true only when a different valid index is selected. Empty Stages, invalid indices, and stopped endpoints are no-ops. Use this camera API when subject-change audio should play.</td></tr>
+          <tr><td><code>Get Object Variant Count</code>, <code>Has Object Variants</code>, <code>Refresh Object Variants</code></td><td>Stage target, obtained from the camera's Current Stage. Count returns the longest track length; Has reports whether any indices exist. Refresh rebuilds an active presentation after runtime edits and is silent. Read Current Object Variant Index to save the selection.</td></tr>
+          <tr><td><code>Set Focus</code>, <code>Set Focus at Screen Position</code>, <code>Set Focus at Viewport Center</code>, <code>Set Focus Location</code></td><td>Resolve or directly set the focus point, with active Stage boundary clamping.</td></tr>
+          <tr><td><code>Camera Yaw</code>, <code>Camera Pitch</code>, <code>Camera Dolly</code>, <code>Pan X</code>, <code>Pan Y</code></td><td>Camera target. Feeds per-call input amounts through the configured speeds and limits. Yaw and pitch require Start Rotating Camera; Pan X and Pan Y require Start Panning. Dolly does not use either gate. These are input amounts, not absolute angles or locations.</td></tr>
+          <tr><td><code>Start Rotating Camera</code>, <code>Stop Rotating Camera</code>, <code>Start Panning</code>, <code>Stop Panning</code></td><td>Gate mouse or project-owned axis input.</td></tr>
+          <tr><td><code>Set Default Transform</code></td><td>Restore the active Stage's authored focus, rotation, and dolly values.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="cpp">
+        <h2>Optional C++ use</h2>
+        <p>C++ is not required. A native consumer adds <code>OrbitCamera</code> to its module dependencies and includes only the public headers it uses.</p>
+        <pre><code>#include "OrbitCamera.h"
+
+// Camera is an AOrbitCamera* placed in the level.
+if (IsValid(Camera))
+{
+    Camera-&gt;ActivateOrbitCamera();
+    Camera-&gt;ActivateStage(0, true); // Requires a valid entry in Stages.
+    Camera-&gt;SetFocusLocation(TargetLocation, true);
+    Camera-&gt;StartRotatingCamera();
+    Camera-&gt;AddYawInput(1.0); // One input step, scaled by Yaw Speed.
+    Camera-&gt;StopRotatingCamera();
+}
+
+// When the player later exits inspection:
+if (IsValid(Camera))
+{
+    Camera-&gt;DeactivateOrbitCamera();
+}</code></pre>
+        <p>The reusable types are <code>AOrbitCamera</code> and <code>AOrbitCameraStage</code>. The supplied GameMode, Player Controller, controls widget, and prompt widget are optional harness helpers.</p>
+      </section>
+
+      <section id="customization">
+        <h2>Customization</h2>
+        <table><thead><tr><th>To change</th><th>Start here</th></tr></thead><tbody>
+          <tr><td>Mouse buttons or action bindings</td><td>Duplicate the input assets into project content and assign the project mapping and actions on the camera. See <a href="#controls">Included controls</a>.</td></tr>
+          <tr><td>Orbit feel and framing</td><td>Tune camera speeds, inversion, and lag; then tune each Stage's focus, boundaries, rotation, and dolly range. See <a href="#settings">Camera settings</a> and <a href="#stages">Stages</a>.</td></tr>
+          <tr><td>Paired products, labels, or lights</td><td>Create one Object Variant Track per coordinated actor and align the nested indices. Actor classes need a root component so the spawned actor can attach to the Stage. See <a href="#object-variants">Stage object variants</a>.</td></tr>
+          <tr><td>Visible inactive exhibits</td><td>Disable Hide Inactive Stage Presentations to keep every configured Stage's selected presentation visible. Keep only one active camera managing those Stage actors.</td></tr>
+          <tr><td>Controls overlay</td><td>Assign a project User Widget class or disable the supplied overlay. Bind your UI to the camera API; query its Current Stage for object count and selection.</td></tr>
+          <tr><td>Sound and ambience</td><td>Assign or clear each optional sound role and tune the gain, fade, and motion response. See <a href="#audio">Audio feedback</a>.</td></tr>
+        </tbody></table>
+        <p>Keep project-specific changes in project assets or subclasses so a plugin update can replace the supplied example and defaults without overwriting your presentation.</p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <table><thead><tr><th>Problem</th><th>Checks</th></tr></thead><tbody>
+          <tr><td>The camera does not activate.</td><td>Confirm an Orbit Camera exists, Activate On Begin Play is enabled or Activate is called, a local Player Controller exists, and another system does not replace the view target later.</td></tr>
+          <tr><td>Mapped input does nothing.</td><td>Confirm Enhanced Input is enabled, the mapping and actions are assigned, the viewport has focus, and another mapping or UI is not consuming the controls. Clear Input Mapping to test fallback bindings.</td></tr>
+          <tr><td>Gamepad moves twice.</td><td>Disable Built In Gamepad Controls when a project mapping supplies the same sticks, triggers, and buttons.</td></tr>
+          <tr><td>Touch does nothing.</td><td>Test on a touch-capable device, confirm Built In Touch Controls is enabled, and verify a full-screen widget is not consuming touch before the Player Controller.</td></tr>
+          <tr><td>A Stage does not activate.</td><td>Use a zero-based valid entry from the camera's Stages array. Empty entries are skipped while cycling but cannot be activated directly.</td></tr>
+          <tr><td>Next/previous object does nothing.</td><td>Confirm the active Stage has at least one nested Object Variant entry, the requested direction is not stopped at a non-cycling endpoint, and an actor class exists at that shared index for the track you expect to see. Intentional holes stay empty.</td></tr>
+          <tr><td>A spawned object is misplaced.</td><td>Move the track's Stage-local Object Anchor viewport gizmo first, then use the nested Offset Transform for per-entry correction. Runtime composition is Offset, then Object Anchor, then the Stage actor transform.</td></tr>
+          <tr><td>Camera collision does not retract.</td><td>Enable Dolly Collision Test on the active Stage, confirm the geometry has query collision and blocks the camera's Dolly Collision Channel, and make sure it was not added to Actors Ignored by Dolly Collision. Temporarily enable Debug Dolly Collision Test to inspect the current focus-boom sweep.</td></tr>
+          <tr><td>The camera is silent.</td><td>Confirm Enable Audio Feedback is enabled, the Orbit Camera currently owns the local view, Focus Change Sound, Stage Change Sound, Subject Change Sound, or Motion Whoosh Loop Sound is assigned for the desired cue, and the selected Stage has an Ambient Loop Sound when ambience is expected. Reusable camera and Stage sound references are intentionally empty by default.</td></tr>
+          <tr><td>The motion whoosh does not start.</td><td>Confirm a looping sound is assigned and the final rendered camera is moving faster than Motion Whoosh Start Speed. Lower the calm 300 cm/s default while tuning especially slow presentations, and check Current Motion Whoosh Speed and Motion Whoosh Intensity in the runtime Details panel.</td></tr>
+          <tr><td>A replacement loop clicks or pauses.</td><td>Use a seam-safe looping SoundWave, enable its looping setting, and allow enough Ambient Crossfade Time for ambience changes. Motion and ambience expect loop-ready source audio.</td></tr>
+          <tr><td>The external camera does not move.</td><td>Enable Use External Camera, assign a Camera Actor from the same world, and make sure another runtime system does not overwrite its transform.</td></tr>
+          <tr><td>Plugin assets are hidden.</td><td>Enable Show Plugin Content in the Content Browser settings.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="performance">
+        <h2>Performance and networking</h2>
+        <ul class="checklist">
+          <li>The Orbit Camera actor ticks only while active.</li>
+          <li>Stage actors do not tick.</li>
+          <li>Camera collision runs only while enabled on the active Stage and performs one current-pose focus-boom sphere sweep per update. Like an Unreal spring arm, it changes only the resulting camera distance; it does not sweep the previous camera path or constrain the focus origin. Use Stage boundaries or project movement rules when the focus point itself must remain on one side of a floor or wall. Keep <strong>Default Focus</strong> and the entire permitted focus/pan region more than <strong>Dolly Collision Radius + Dolly Collision Padding</strong> away from blocking surfaces, with a small clearance margin. The active exhibit's pedestal is excluded even when low focus positions overlap it, so it cannot push the camera into the subject.</li>
+          <li>Debug collision drawing is disabled by default.</li>
+          <li>The supplied controls UI is native and uses no Widget Blueprint asset.</li>
+          <li>Object-variant Stages spawn at most one actor per track for the selected shared index. Empty Stages add no spawn, tick, render, or collision-query work. With inactive-presentation hiding enabled, actors are destroyed when their Stage exits. With hiding disabled, the active camera keeps at most one selected actor per track for each valid configured Stage until view loss or deactivation.</li>
+          <li>Managed audio uses six reusable, non-spatial Audio Components that do not auto-activate. Two components allow a brief ambient crossfade; focus, Stage, subject, and motion feedback each reuse one component instead of spawning an unbounded component pool.</li>
+          <li>The motion response reuses the final camera position already calculated for the frame and adds no collision trace.</li>
+          <li>The plugin does not replicate camera state, input, focus, Stage selection, object-variant selection, spawned presentation actors, or managed audio.</li>
+        </ul>
+        <p>Run camera presentation locally for each owning player. A networked project decides which focus or Stage intent, if any, should be sent through its own validated gameplay RPCs.</p>
+      </section>
+
+      <section id="limitations">
+        <h2>Known limitations</h2>
+        <ul>
+          <li>The supported release target is Unreal Engine 5.4 through 5.8 inclusive on Win64. Exact release packages are revalidated across that matrix before submission. Other platforms and engine versions are not claimed.</li>
+          <li>The plugin controls the first local Player Controller and does not provide split-screen arbitration.</li>
+          <li>Camera state is local and is not replicated or persisted to SaveGame automatically.</li>
+          <li>Object-variant indices and spawned actors are local transient state. Multiplayer authority, replication, and SaveGame persistence remain project-owned.</li>
+          <li>Managed audio is local and non-spatial. It is neither replicated nor positioned in the 3D world; projects that need networked or positional sound should route their own events through project audio and networking systems.</li>
+          <li>Focus and camera collision depend on project collision-channel responses. Non-blended focus and Stage changes immediately resolve the boom at their destination; scenery between focus presets is not treated as traversed space.</li>
+          <li>Stage boundaries are local oriented boxes, not arbitrary volumes or navigation constraints.</li>
+          <li>The example presentation content is illustrative. It is not a product catalog, character customization system, inventory, or rendering framework.</li>
+        </ul>
+      </section>
+
+      <section id="versioning">
+        <span id="migration"></span>
+        <h2>Versioning and migration</h2>
+        <p>The current documented version is <strong>2.1.0</strong>. Before updating, back up the project and review these migration notes for changes to reflected names, saved settings, input defaults, and example assets.</p>
+        <h3>Blueprint-to-C++ migration</h3>
+        <p>Version 2 replaced the original Blueprint implementation with native classes while preserving the public setup and supported serialized values. New audio sound references default to empty, so an upgraded camera remains silent unless audio is deliberately assigned. Work on a backup or source-controlled branch.</p>
+        <div class="warning"><strong>Stage visualization upgrade:</strong> the former <code>BoundaryGizmo</code>, <code>DollyGizmo</code>, and <code>FocusGizmo</code> helper components are retired. Any project code or Blueprint graph that used direct component access must remove those references. The semantic Stage fields and functions remain, including Default Focus, Minimum/Maximum Boundary, yaw and dolly settings, Object Anchor transforms, <strong>Set Gizmo Visibility</strong>, and <strong>Update Orbit Camera Visualization</strong>. Resaving an upgraded Stage removes its legacy mesh-backed helper instances while keeping the authored semantic values.</div>
+        <ol>
+          <li>Close Unreal Editor and install Orbit Camera 2.1.</li>
+          <li>Move the legacy <code>Content/OrbitCamera/Blueprints</code>, <code>Example/Blueprints</code>, and <code>Example/Widgets</code> folders outside the project Content directory.</li>
+          <li>Open every affected map and child Blueprint. Confirm camera transforms, Stage order, optional object-variant tracks, external camera references, input mapping, boundaries, pitch limits, dolly values, collision, activation, and any deliberate camera or per-Stage audio assignments.</li>
+          <li>Compile affected Blueprints and repair any project-specific graph nodes or modified widget copies that have no direct native equivalent.</li>
+          <li>Test orbit, pan, focus, dolly, Stage switching, any object-variant switching, activation, deactivation, optional audio feedback, and project-owned integration before removing unreferenced legacy content.</li>
+        </ol>
+        <div class="warning"><strong>Manual review remains required.</strong> Unreal cannot guarantee a lossless automatic rewrite of arbitrary customer-authored Blueprint graphs, modified legacy widgets, sequence Director logic, hard-coded string paths, or assets that are never opened and resaved.</div>
+        <h3>2.1.0 summary</h3>
+        <ul>
+          <li>Targets separate Win64 packages for Unreal Engine 5.4 through 5.8; see the current <a href="#requirements">release scope</a>.</li>
+          <li>Added frame-rate-independent gamepad orbit, pan, dolly, focus, and Stage controls.</li>
+          <li>Added one-finger orbit, two-finger pan, pinch dolly, tap focus, and three-finger Stage swipes.</li>
+          <li>Added Blueprint focus functions for screen positions and viewport center.</li>
+          <li>Added spring-arm-style camera-sphere boom retraction with automatic distance restoration, per-Stage subject exceptions and configurable surface padding. Orbit and pan stay responsive while the camera retracts.</li>
+          <li>Locked orbit-generated active and Stage-transition roll to zero and constrained pitch just below the Euler poles so rapid simultaneous yaw and pitch keep the horizon level.</li>
+          <li>Enabled smooth destination-based blending in every showcase Stage direction, including previous, wraparound and indexed activation, with smooth entry into tighter destination rotation limits.</li>
+          <li>Added optional per-Stage ambient crossfades, restrained successful-focus and actual-Stage-change cues, a tactile synchronized-subject cue, and a speed-reactive motion whoosh driven by the final rendered camera position. Six CC0 sounds are assigned in the example while reusable sound references remain empty by default.</li>
+          <li>Added synchronized per-Stage object-variant tracks with named native editor anchors, actor Blueprint/class entries, relative offsets, keyboard/gamepad/touch input, native previous/next buttons, transient lifecycle cleanup, and strict empty-array compatibility.</li>
+          <li>Replaced mesh-backed Stage helpers with one native editor visualizer for the wire boundary, focus target, dolly rail, yaw limits, and object-track anchors.</li>
+          <li>Added a third museum showcase Stage with limited yaw and three synchronized dinosaur-skull and plaque presentations.</li>
+          <li>Built a continuous architectural showroom around all three Stages, with layered columns, recessed light strips, closed walls and ceiling, an enlarged reflective floor, and a global non-colliding safety shell.</li>
+          <li>Changed the supplied mouse preset to left-button orbit and right-button focus, made complete Stage rows clickable, and replaced abbreviated directional text with drawn arrows and explicit mouse help.</li>
+          <li>Added the compatibility-preserving <strong>Hide Inactive Stage Presentations</strong> camera option. The example disables it so all three Stage presentations remain visible while only one Stage drives the camera.</li>
+          <li>Retuned the default motion whoosh for a later, quieter, lower-pitched response with slower attack and release.</li>
+          <li>Updated the example presentation and native control overlay.</li>
+        </ul>
+      </section>
+
+      <section id="credits">
+        <h2>Third-party credits</h2>
+        <ul class="checklist">
+          <li><strong><a href="https://sketchfab.com/3d-models/the-forgotten-knight-d14eb14d83bd4e7ba7cbe443d76a10fd">The Forgotten Knight</a></strong> by dark_igorek is used under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. The posed result was baked; its parts and material regions were consolidated into one static mesh and one texture set; maps were resized and channel-packed; scale and pivot were normalized; and an Unreal material was created.</li>
+          <li><strong><a href="https://blendswap.com/blend/22567">Scifi Pedestal Turntable</a></strong> by bill1411 is used under <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>. The evaluated mesh was consolidated; scale and pivot were normalized; maps were resized and channel-packed; a flat normal map was supplied; and an Unreal material was created.</li>
+          <li><strong><a href="https://sketchfab.com/3d-models/free-concept-car-025-public-domain-cc0-e3a65443d3e44c33b594cec591c01c05">FREE Concept Car 025</a></strong> by unityfan777 is retained as voluntary provenance under the creator's public-domain/CC0 dedication; see <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Source parts were merged, mirrored wheel and brake-part winding was repaired, two degenerate triangles were removed, UVs and a brand-free texture set were generated, scale and pivot were normalized, and invalid source tangents were excluded.</li>
+          <li><strong><a href="https://sketchfab.com/3d-models/museum-showcase-348a94fabe6f42d5b4404eb19b71b35d">Museum Showcase</a></strong> by 3DGrom (@dizartoren) is used under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. The bundled internal exhibit was removed; the pane faces and their formerly opaque-green thickness faces were routed into the dedicated glass slot; unstable geometry and tangent data were repaired; authored UVs were remapped into a deterministic atlas; the stand, structure, fixture housings, and fixture lenses were assigned a pinned neutral metal and emissive-lens palette; textures were compacted into a generated PBR set; and scale/pivot were normalized.</li>
+          <li><strong><a href="https://www.thingiverse.com/thing:3448742">Real Scan Raptor Skull</a></strong> by arangosolorzano is used under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. The STL was converted to one static mesh; deterministic UVs and a first-party neutral-bone PBR texture set were generated; normals/tangents were rebuilt; and scale/pivot were normalized.</li>
+          <li><strong><a href="https://sketchfab.com/3d-models/triceratops-horridus-178e061463754af3b521933e59c498bb">Triceratops Horridus</a></strong> by ARS 3D HERITAGE (@Ars.archeo) is used under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. Its multi-million-triangle source was reduced with UV/material-boundary preservation, consolidated into one material, repaired, texture-prepared, and normalized for real-time presentation.</li>
+          <li><strong><a href="https://sketchfab.com/3d-models/vertebrate-tyrannosaurus-rex-skull-mote-cf48487de55d454b8adc92dce2840a0d">Vertebrate: Tyrannosaurus rex skull (MOTE)</a></strong>, Digital Atlas of Ancient Life, model by Emily Hauf, is retained as voluntary provenance under the <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal Public Domain Dedication</a>. The source was reduced, consolidated into one material, repaired, texture-prepared, and normalized for real-time presentation.</li>
+          <li>The unmodified <strong>Rajdhani Regular and Medium</strong> fonts, Copyright (c) 2014 Indian Type Foundry, are bundled under the <a href="https://openfontlicense.org/open-font-license-official-text/">SIL Open Font License 1.1</a>.</li>
+        </ul>
+        <p>The complete notices and bundled OFL text ship in the plugin-root <code>ThirdPartyNotices.txt</code> and <code>Resources/Fonts/OFL-Rajdhani.txt</code> files. No creator endorses this plugin or its publisher.</p>
+        <p>The modified Stage-change cue comes from <a href="https://kenney.nl/assets/interface-sounds">Interface Sounds 1.0 by Kenney</a>, under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>. See <a href="#audio">Audio feedback</a> for its modifications and the scope of the bundled audio dedication.</p>
+      </section>
+
+      <section id="support">
+        <h2>Support</h2>
+        <p>Before reporting an issue, reproduce it in the included example map when possible and record Orbit Camera version, Unreal Engine version, operating system, setup steps, expected and actual behavior, relevant log messages, and whether the example reproduces the problem.</p>
+        <p>Support and bug reports: <a href="https://discord.com/invite/GKjSWjvEnm">FunByDefault community support</a>.</p>
+        <p>Do not post private project source, credentials, license keys, or confidential assets in a public support channel.</p>
+        <div class="review-cta"><p>If Orbit Camera has helped your project, please consider leaving an honest review on the <a href="https://www.fab.com/listings/3bf43d45-f525-40b4-a9a1-ade39ab82488">Orbit Camera Fab listing</a>.</p></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

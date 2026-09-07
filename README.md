@@ -12,7 +12,7 @@ Public documentation for Orbit Camera, a native Unreal Engine code plugin by Fun
 
 This GitHub Pages guide is the sole canonical customer documentation source. Plugin packages do not contain a duplicate local guide. GitHub commits identify exact public documentation revisions.
 
-The guide covers [setup](DOCUMENTATION.html#quick-start), [controls](DOCUMENTATION.html#controls), [Stages](DOCUMENTATION.html#stages), [object variants](DOCUMENTATION.html#object-variants), [audio](DOCUMENTATION.html#audio), [Blueprint API](DOCUMENTATION.html#blueprint-api), [migration](DOCUMENTATION.html#versioning), and [third-party credits](DOCUMENTATION.html#credits).
+The guide covers [setup](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#quick-start), [controls](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#controls), [Stages](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#stages), [object variants](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#object-variants), [audio](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#audio), [Blueprint API](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#blueprint-api), [migration](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#versioning), and [third-party credits](https://funbydefault.github.io/orbit-camera-docs/DOCUMENTATION.html#credits).
 
 ## Support
 

@@ -223,7 +223,7 @@
       <header id="features">
         <h1>Orbit Camera</h1>
         <p class="lede">Orbit, pan, dolly, and focus around an object. Add optional Stages for saved viewpoints, movement limits, and switchable subjects.</p>
-        <div class="meta"><span class="tag">Version 2.2.0</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
+        <div class="meta"><span class="tag">Version 2.2</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
       </header>
 
       <section id="quick-start">
@@ -239,8 +239,7 @@
 
       <section id="requirements">
         <h2>Requirements</h2>
-        <p>Enhanced Input must be enabled. Version 2.2.0 targets Unreal Engine 5.4 through 5.8 on Win64; use the package for your engine version.</p>
-        <div class="warning"><strong>2.2 release status:</strong> runtime validation and final package verification are still in progress.</div>
+        <p>Enhanced Input must be enabled. Orbit Camera 2.2 (plugin version 2.2.0) targets Unreal Engine 5.4 through 5.8 on Win64; use the package for your engine version.</p>
       </section>
 
       <section id="controls">
@@ -415,6 +414,16 @@ if (IsValid(Camera))
         <span id="migration"></span>
         <h2>Upgrading</h2>
         <p>Back up your project before replacing the plugin. Keep your custom input, widgets, and presentation assets in project content.</p>
+        <h3>From native 2.1</h3>
+        <p>Before updating, record the camera's inversion settings. Version 2.2 changes the native defaults: <strong>Invert Rotation Y (Pitch)</strong> is disabled, while <strong>Invert Pan X</strong> and <strong>Invert Pan Y</strong> are enabled. A camera that inherited the old defaults can therefore change direction when loaded with 2.2.</p>
+        <p>To retain the native 2.1 default mouse and custom-action directions, explicitly set:</p>
+        <ul>
+          <li><strong>Invert Rotation Y (Pitch): enabled</strong></li>
+          <li><strong>Invert Pan X: disabled</strong></li>
+          <li><strong>Invert Pan Y: disabled</strong></li>
+        </ul>
+        <p>If you customized these settings, restore your recorded values instead. Test the controls, then save the affected map or Blueprint. Resetting a property to its default uses the new 2.2 value.</p>
+        <p>The supplied mouse preset also changes orbit from the right mouse button to the left, and focus from the left button to the right; <kbd>F</kbd> still focuses. Keep a custom mapping in project content and assign it under <strong>Input Mapping</strong> to retain your preferred buttons. The built-in gamepad and touch paths are separate from these mouse/custom-action inversion settings in 2.2.</p>
         <h3>From the Blueprint edition</h3>
         <ol>
           <li>Close Unreal Editor and install the native plugin.</li>
@@ -424,11 +433,13 @@ if (IsValid(Camera))
         </ol>
         <h3>2.2 changes to review</h3>
         <ul>
-          <li>The supplied mouse preset uses left-button orbit and right-button/F focus. Assign a custom mapping to retain your old controls.</li>
           <li><code>BoundaryGizmo</code>, <code>DollyGizmo</code>, and <code>FocusGizmo</code> components were replaced by native editor guides. Remove direct component references; the Stage's focus, boundary, dolly, and rotation settings remain. Resave upgraded Stages to remove old helpers.</li>
           <li>Object tracks and sound references default to empty. <strong>Hide Inactive Stage Presentations</strong> defaults enabled, preserving isolated Stage presentations.</li>
         </ul>
-        <p>Redirects preserve supported names and saved settings, but custom Blueprint graphs and modified widgets still need manual review.</p>
+        <h3>Example presentation assets</h3>
+        <p>Keep customized presentation assets and their dependencies in your project's Content folder before replacing the plugin. The example presentation has changed; copies of old example maps may refer to retired meshes, materials or sounds. Reassign these assets or retain your own compatible copies.</p>
+        <p>For an old <code>MI_GradientBackground</code> material assignment, <code>M_StudioBackdrop</code> is a current two-sided unlit background option. It has a different appearance; review the result in your scene.</p>
+        <p>Class and property redirects preserve supported names and serialized overrides. Defaults can change between versions; review the upgrade notes, controls, custom Blueprint graphs and modified widgets.</p>
       </section>
 
       <section id="support">

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Camera: Documentation</title>
-  <meta name="description" content="Orbit Camera 2.2 documentation: setup, controls, Stages, object variants, audio, Blueprint and C++ APIs, migration, and troubleshooting.">
+  <meta name="description" content="Orbit Camera 2.3 documentation: setup, controls, Stages, object variants, audio, Blueprint and C++ APIs, migration, and troubleshooting.">
   <style>
     :root {
       color-scheme: dark;
@@ -201,12 +201,50 @@
       pre, table, .note, .warning, .review-cta { break-inside: avoid; }
     }
   </style>
+<style>.review-callout,.review-cta{padding:1.25rem;border-radius:1rem;background:#edf5ff;color:#12263b;border:1px solid #aac7e6}.review-callout a,.review-cta a{display:inline-block;padding:.5rem 1rem;border-radius:2rem;background:#0759b8;color:white!important}.review-callout a:focus-visible,.review-cta a:focus-visible{outline:3px solid #172035;outline-offset:3px}</style><style>
+.first-steps{max-width:940px;width:calc(100% - 40px);margin:0 auto;padding-top:2rem;overflow-wrap:anywhere;min-width:0}
+.first-steps li+li{margin-top:.65rem}
+.first-steps header{margin-bottom:1.75rem;padding-bottom:1.25rem}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.jump{display:inline-block;font-size:.95rem;margin-bottom:.8rem}
+@media(max-width:680px){html{overflow-wrap:anywhere}code{white-space:normal;overflow-wrap:anywhere}pre code{white-space:pre}pre{max-width:100%;overflow-x:auto}table{max-width:100%;display:block;overflow-x:auto}img{max-width:100%;height:auto}.first-steps{width:calc(100% - 32px);padding-top:1.25rem}.first-steps ol{padding-left:1.4rem}header{flex-wrap:wrap}}
+@media print{.jump{display:none}}
+@media(prefers-reduced-motion:reduce){html,:root{scroll-behavior:auto}}
+</style>
+<style>
+.play-result{margin:1.55rem 0 1.8rem;max-width:51rem}
+.play-result>a:first-child{display:block;position:relative;overflow:hidden;border-radius:.65rem;isolation:isolate}
+.play-result img{display:block;width:100%;height:auto;margin:0;padding:0;border:0}
+.play-result .marker{box-sizing:border-box;position:absolute;border:clamp(2px,.24vw,3px) solid #ffdc72;box-shadow:0 0 0 1px #172129d9,0 0 0 4px #17212942;border-radius:.42rem;pointer-events:none}
+.play-result figcaption{font-size:.96rem;line-height:1.55;margin:.8rem 0 0;max-width:74ch}
+.play-result a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+</style>
 </head>
 <body>
+  <div class="first-steps"><header id="features">
+        <h1>Orbit Camera</h1>
+<p>This guide covers Orbit Camera 2.3 for Windows and Unreal Engine 5.4 through 5.9. Choose the package that matches your project. Check Fab for the versions currently available.</p>
+        <p class="lede">Orbit, pan, dolly, and focus around an object. Add optional Stages for saved viewpoints, movement limits, and switchable subjects.</p>
+        <div class="meta"><span class="tag">Version 2.3</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
+      <a class="jump" href="#guide-contents">Skip to contents ↓</a></header>
+
+      <section id="quick-start">
+        <h2>Quick Start</h2>
+        <ol>
+          <li>Install Orbit Camera for your engine version, enable it in <strong>Edit &gt; Plugins</strong>, and restart if prompted.</li>
+          <li>In <strong>Place Actors &gt; All Classes</strong>, add an <strong>Orbit Camera</strong> to the level.</li>
+          <li>Press <strong>Play</strong>. The view should switch to your new camera. If it stays on your character, check <strong>Activate On Begin Play</strong>.</li>
+        </ol>
+<figure class="play-result"><a href="result.png"><img alt="The Orbit Camera frames a car. The stage list marks Car as active." width="1280" height="720" src="result.png"><span aria-hidden="true" class="marker" style="left:80.000%;top:8.056%;width:18.438%;height:6.806%"></span></a>
+<figcaption><strong>Example in play.</strong> The subject stays in view as you orbit. The example shows the active Stage at the top right. A custom level can use a single subject without a Stage list. <a href="result.png">Open full image</a></figcaption></figure>
+        <p>No C++ or GameMode change is required. For a camera-only level, the optional <strong>Orbit Camera Game Mode</strong> supplies a Player Controller without spawning a pawn.</p>
+        <p id="example"><strong>Try the example:</strong> enable <strong>Show Plugin Content</strong> and open <code>OrbitCamera/Example/Maps/OrbitCameraExample</code>. Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> to select a viewpoint. Press it again to reset the view.</p>
+      </section></div>
   <div class="layout">
-    <nav aria-label="Documentation sections">
+    <nav id="guide-contents" tabindex="-1" aria-label="Documentation sections">
       <strong>Contents</strong>
-      <a href="#quick-start">Quick start</a>
+      <a href="#quick-start">Quick Start</a>
+      <a href="#requirements">Requirements</a>
       <a href="#controls">Controls</a>
       <a href="#setup">Project setup</a>
       <a href="#stages">Stages</a>
@@ -220,26 +258,11 @@
       <a href="#support">Support</a>
     </nav>
     <main>
-      <header id="features">
-        <h1>Orbit Camera</h1>
-        <p class="lede">Orbit, pan, dolly, and focus around an object. Add optional Stages for saved viewpoints, movement limits, and switchable subjects.</p>
-        <div class="meta"><span class="tag">Version 2.2</span><span class="tag">Native C++</span><span class="tag">Blueprint-ready</span></div>
-      </header>
-
-      <section id="quick-start">
-        <h2>Quick start</h2>
-        <ol>
-          <li>Install Orbit Camera, enable it in <strong>Edit &gt; Plugins</strong>, and restart if prompted.</li>
-          <li>In <strong>Place Actors &gt; All Classes</strong>, add an <strong>Orbit Camera</strong> to the level.</li>
-          <li>Press Play. <strong>Activate On Begin Play</strong> is enabled by default.</li>
-        </ol>
-        <p>No C++ or GameMode change is required. For a camera-only level, the optional <strong>Orbit Camera Game Mode</strong> supplies a Player Controller without spawning a pawn.</p>
-        <p id="example"><strong>Try the example:</strong> enable <strong>Show Plugin Content</strong> and open <code>OrbitCamera/Example/Maps/OrbitCameraExample</code>. Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> to select a viewpoint; press it again to reset the view.</p>
-      </section>
+      
 
       <section id="requirements">
         <h2>Requirements</h2>
-        <p>Enhanced Input must be enabled. Orbit Camera 2.2 (plugin version 2.2.0) targets Unreal Engine 5.4 through 5.8 on Win64; use the package for your engine version.</p>
+        <p>Enhanced Input must be enabled. Install the Windows package that matches your Unreal Engine version.</p>
       </section>
 
       <section id="controls">
@@ -357,7 +380,7 @@
             <tr><td>Set Stage</td><td>Select a Stage without activating the camera or resetting its current transform.</td></tr>
             <tr><td>Activate Default Stage / Next Stage / Previous Stage</td><td>Reset to the default Stage or navigate valid Stages.</td></tr>
             <tr><td>Set Default Transform</td><td>Restore the active Stage's authored view.</td></tr>
-            <tr><td>Set Focus / Set Focus at Screen Position / Set Focus at Viewport Center / Set Focus Location</td><td>Focus at the cursor, screen coordinates, viewport center, or a world location. Stage boundaries still apply.</td></tr>
+            <tr><td>Set Focus / Set Focus at Screen Position / Set Focus at Viewport Center / Set Focus Location</td><td>Focus at the cursor, screen coordinates, viewport center, or a world location. Stage boundaries still apply. If the camera ignores a command, check your numbers, especially after dividing by a value that can be zero. Invalid focus and movement input leaves the current transition running.</td></tr>
             <tr><td>Camera Yaw / Camera Pitch / Camera Dolly / Pan X / Pan Y</td><td>Apply input amounts through the configured speeds and limits, not absolute angles or positions.</td></tr>
             <tr><td>Set Object Variant / Next Object / Previous Object</td><td>Change the active Stage's shared index. Returns true only when selection changes.</td></tr>
             <tr><td><strong>Stage:</strong> Get Object Variant Count / Has Object Variants / Refresh Object Variants</td><td>Query or rebuild the presentation. Get the Stage from Current Stage; read Current Object Variant Index to save its selection.</td></tr>
@@ -413,9 +436,10 @@ if (IsValid(Camera))
       <section id="versioning">
         <span id="migration"></span>
         <h2>Upgrading</h2>
+        <p><strong>From 2.2 to 2.3</strong> • Bad rotation, pan, zoom or focus values no longer interrupt a Stage transition. The next valid input works as usual.</p>
         <p>Back up your project before replacing the plugin. Keep your custom input, widgets, and presentation assets in project content.</p>
         <h3>From native 2.1</h3>
-        <p>Before updating, record the camera's inversion settings. Version 2.2 changes the native defaults: <strong>Invert Rotation Y (Pitch)</strong> is disabled, while <strong>Invert Pan X</strong> and <strong>Invert Pan Y</strong> are enabled. A camera that inherited the old defaults can therefore change direction when loaded with 2.2.</p>
+        <p>If upgrading from before 2.2, record the camera's inversion settings. Version 2.2 changes the native defaults: <strong>Invert Rotation Y (Pitch)</strong> is disabled, while <strong>Invert Pan X</strong> and <strong>Invert Pan Y</strong> are enabled. A camera that inherited the old defaults can therefore change direction when loaded with 2.2.</p>
         <p>To retain the native 2.1 default mouse and custom-action directions, explicitly set:</p>
         <ul>
           <li><strong>Invert Rotation Y (Pitch): enabled</strong></li>
